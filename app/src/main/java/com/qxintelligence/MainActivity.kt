@@ -55,11 +55,13 @@ private fun analyseScreenshot(source: Bitmap): SignalResult {
     val w = bitmap.width
     val h = bitmap.height
 
-    // Typical mobile Quotex layout: chart is left of the trade panel.
-    val left = (w * 0.035).toInt()
-    val right = (w * 0.775).toInt()
-    val top = (h * 0.345).toInt()
-    val bottom = (h * 0.985).toInt()
+    // Quotex mobile chart viewport: exclude browser/header and trade controls.
+    // The candle plot is the central chart panel; keep the scan below its header
+    // and above the asset/timer controls. These bounds are relative to the image.
+    val left = (w * 0.015).toInt()
+    val right = (w * 0.79).toInt()
+    val top = (h * 0.36).toInt()
+    val bottom = (h * 0.65).toInt()
     val green = IntArray(right - left)
     val red = IntArray(right - left)
 
