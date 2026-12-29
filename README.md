@@ -1,27 +1,19 @@
 # QX Intelligence
 
-Android screenshot-first chart-analysis companion for Quotex-style candle charts.
+Android screenshot-based short-term chart-bias experiment for Quotex-style charts.
 
-## Current implementation
+## Current workflow
 
-- Kotlin + Jetpack Compose Android app; minimum Android 8.0 (API 26).
-- Select a chart screenshot from the phone gallery.
-- Pixel-colour heuristic scans the left chart panel, groups green/red candle-like marks, and evaluates the latest 30 detected marks.
-- Returns UP, DOWN, or NO CLEAR SIGNAL. A conservative threshold requires broad agreement across all 30 marks and the most recent 10.
-- No manual closing-price entry is required in this workflow.
-
-## How to use
-
-1. Open the app and tap **UPLOAD SCREENSHOT**.
-2. Select a clear screenshot with the chart visible and at least 30 complete candles.
-3. Tap **ANALYSE 30 CANDLES**.
-4. Read the directional bias.
+1. Open the app and upload a clear chart screenshot.
+2. Tap **ANALYSE NEXT 30 SECONDS**.
+3. The app scans coloured candle-like marks in the chart area and estimates whether recent visible momentum leans **UP**, **DOWN**, or **WAIT**.
+4. It reports a qualitative setup strength, not a win probability.
 
 ## Important limitations
 
-This is a first-pass screenshot reader, not a trained vision model or a verified OHLC reconstruction system. It infers candle-like marks from green/red pixel clusters in a typical mobile Quotex chart panel. Different chart themes, overlays, compressed candles, browser layouts, zoom levels or screenshot dimensions can cause incorrect detections. The app does not access Quotex internals or live prices and cannot guarantee the next candle direction.
+This is an experimental visual heuristic, not a trained AI model, verified OHLC reconstruction, or live price feed. A static screenshot cannot reveal future ticks or establish what will happen in the next 30 seconds. The scan can misread different chart themes, overlays, compressed candles, zoom levels, and screenshot layouts. It does not access Quotex internals, and no direction is guaranteed.
 
-Use demo mode while testing. Treat the output as an experimental chart-pattern bias, not a trade instruction. No short-term binary-options prediction is guaranteed.
+Use demo mode only. Do not treat the output as a trade instruction or risk money based on it.
 
 ## Build
 
