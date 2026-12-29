@@ -3,6 +3,9 @@ package com.qxintelligence
 import android.content.Context
 import android.net.Uri
 import android.os.Bundle
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -108,6 +111,8 @@ private fun QxApp(context: Context) {
     var input by remember { mutableStateOf("") }
     var timeframe by remember { mutableStateOf("1 minute") }
     var chartUri by remember { mutableStateOf<Uri?>(null) }
+    var ocrText by remember { mutableStateOf("") }
+    var readingScreenshot by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("Paste closing prices or import a CSV file to begin.") }
     var current by remember { mutableStateOf<Snapshot?>(null) }
     var history by remember { mutableStateOf(loadHistory(context)) }
@@ -132,10 +137,50 @@ private fun QxApp(context: Context) {
                 Text("Chart analysis workspace", style = MaterialTheme.typography.headlineSmall)
                 Text("Two independent rule-based engines compare trend and momentum. They are not two external AI models.")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { imagePicker.launch("image/*") }) { Text("Attach screenshot") }
+                    OutlinedButton(onClick = { imagePicker.launch("image/*") }) { Text("Choose chart screenshot") }
                     OutlinedButton(onClick = { csvPicker.launch("text/*") }) { Text("Import CSV") }
                 }
-                Text(if (chartUri == null) "No screenshot attached (image is saved only as a reference)." else "Screenshot attached.")
+                Text(if (chartUri == null) "No screenshot selected." else "Screenshot selected.")
+                if (chartUri != null) {
+                    Button(
+                        enabled = !readingScreenshot,
+                        onClick = {
+                            readingScreenshot = true
+                            ocrText = ""
+                            try {
+                                val image = InputImage.fromFilePath(context, chartUri!!)
+                                val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+                                recognizer.process(image)
+                                    .addOnSuccessListener { result ->
+                                        ocrText = result.text
+                                        status = if (result.text.isBlank()) "No readable text found. Try a clearer screenshot with the price scale visible." else "Screenshot text extracted. Check it carefully; detected numbers are not automatically treated as candle closes."
+                                        readingScreenshot = false
+                                        recognizer.close()
+                                    }
+                                    .addOnFailureListener { error ->
+                                        status = "Screenshot reading failed: " + (error.message ?: "unknown error")
+                                        readingScreenshot = false
+                                        recognizer.close()
+                                    }
+                            } catch (error: Exception) {
+                                status = "Could not open screenshot: " + (error.message ?: "unknown error")
+                                readingScreenshot = false
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text(if (readingScreenshot) "Reading screenshot…" else "Read screenshot text") }
+                }
+                if (ocrText.isNotBlank()) {
+                    Text("Text found in screenshot", style = MaterialTheme.typography.titleMedium)
+                    OutlinedTextField(
+                        value = ocrText,
+                        onValueChange = { ocrText = it },
+                        readOnly = true,
+                        minLines = 3,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Text("OCR can read visible labels and price text, but it cannot reliably reconstruct 30 exact candle closing prices from a normal chart screenshot. Verify values before analysis.", style = MaterialTheme.typography.bodySmall)
+                }
                 Text("Chart timeframe", style = MaterialTheme.typography.labelLarge)
                 var expanded by remember { mutableStateOf(false) }
                 ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = !expanded }) {
@@ -205,7 +250,7 @@ private fun QxApp(context: Context) {
                     }
                 }
                 Text("Important limitations", style = MaterialTheme.typography.titleMedium)
-                Text("This build calculates indicators from closing prices you provide. It does not read chart pixels, connect to Quotex, fetch live prices, or use external AI services. Screenshot attachment is for reference only. Historical entries record past analysis, not verified trade outcomes. No signal is guaranteed; binary options carry a high risk of loss.", style = MaterialTheme.typography.bodySmall)
+                Text("This build calculates indicators from closing prices you provide. It can use on-device text recognition to read visible screenshot labels and prices, but it cannot reliably reconstruct exact historical candle closes from chart pixels. It does not connect to Quotex, fetch live prices, or use external AI services. Historical entries record past analysis, not verified trade outcomes. No signal is guaranteed; binary options carry a high risk of loss.", style = MaterialTheme.typography.bodySmall)
                 Spacer(Modifier.height(20.dp))
             }
         }
