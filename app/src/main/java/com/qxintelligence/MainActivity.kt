@@ -47,7 +47,7 @@ private fun isRed(c: Int): Boolean {
  * buttons and the price axis are excluded from the sampled panel.
  */
 private fun analyseScreenshot(source: Bitmap): SignalResult {
-    val scale = minOf(1.0, 1400.0 / source.width, 1100.0 / source.height)
+    val scale = minOf(1.0, 1400.0 / source.width)
     val bitmap = if (scale < 1.0) Bitmap.createScaledBitmap(
         source, (source.width * scale).toInt().coerceAtLeast(1),
         (source.height * scale).toInt().coerceAtLeast(1), true
@@ -60,7 +60,7 @@ private fun analyseScreenshot(source: Bitmap): SignalResult {
     // and above the asset/timer controls. These bounds are relative to the image.
     val left = (w * 0.015).toInt()
     val right = (w * 0.79).toInt()
-    val top = (h * 0.36).toInt()
+    val top = (h * 0.16).toInt()
     val bottom = (h * 0.65).toInt()
     val green = IntArray(right - left)
     val red = IntArray(right - left)
